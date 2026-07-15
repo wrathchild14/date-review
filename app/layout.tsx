@@ -6,8 +6,8 @@ const sans = DM_Sans({ subsets: ["latin"], variable: "--font-sans" });
 const serif = DM_Serif_Display({ subsets: ["latin"], weight: "400", variable: "--font-serif" });
 
 export const metadata: Metadata = {
-  title: "Us, Lately — Date Journal",
-  description: "A private journal for the dates worth remembering.",
+  title: "Dates",
+  description: "A private date log.",
 };
 export const viewport: Viewport = { themeColor: "#ff5c72" };
 
