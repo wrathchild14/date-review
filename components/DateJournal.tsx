@@ -7,7 +7,7 @@ import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 type Ratings = Record<string, number>;
 type DateEntry = { id: string; date: string; title: string; location: string; coords: string; notes: string; mood: string; ratings: Ratings; updatedAt: string };
 const FACTORS = [["conversation", "Conversation"], ["intimacy", "Intimacy"], ["food", "Food"], ["drinks", "Drinks"], ["fun", "Fun"], ["setting", "Setting"]] as const;
-const STORE_KEY = "us-lately-dates-v1";
+const STORE_KEY = "dates-logger-v1";
 const blankRatings = () => Object.fromEntries(FACTORS.map(([key]) => [key, 8]));
 const blankEntry = (): DateEntry => ({ id: "", date: new Date().toISOString().slice(0, 10), title: "", location: "", coords: "", notes: "", mood: "", ratings: blankRatings(), updatedAt: "" });
 const average = (ratings: Ratings) => Object.values(ratings).reduce((sum, n) => sum + Number(n), 0) / Math.max(Object.values(ratings).length, 1);
@@ -72,17 +72,17 @@ export default function DateJournal() {
   const avg = dates.length ? dates.reduce((sum, d) => sum + average(d.ratings), 0) / dates.length : 0;
 
   return <>
-    <header className="topbar"><button className="wordmark" onClick={() => setView("home")}>Dates</button><nav><button className={view === "home" ? "active" : ""} onClick={() => setView("home")}>Dates</button><button className={view === "insights" ? "active" : ""} onClick={() => setView("insights")}>Insights</button></nav><button className="account" onClick={() => user ? getSupabase()!.auth.signOut() : configured ? setAuthOpen(true) : undefined}>{user ? "Sign out" : configured ? "Sign in" : "On device"}</button></header>
+    <header className="topbar"><button className="wordmark" onClick={() => setView("home")}>Date Logger</button><nav><button className={view === "home" ? "active" : ""} onClick={() => setView("home")}>Date Logger</button><button className={view === "insights" ? "active" : ""} onClick={() => setView("insights")}>Insights</button></nav><button className="account" onClick={() => user ? getSupabase()!.auth.signOut() : configured ? setAuthOpen(true) : undefined}>{user ? "Sign out" : configured ? "Sign in" : "On device"}</button></header>
     <main>
       {view === "home" ? <>
-        <section className="page-head"><div><h1>Dates</h1>{dates.length > 0 && <p>{dates.length} saved · {avg.toFixed(1)} average</p>}</div><button className="primary add-button" onClick={() => openEditor()} disabled={configured && !user}>+ Add</button></section>
+        <section className="page-head"><div><h1>Date Logger</h1>{dates.length > 0 && <p>{dates.length} saved · {avg.toFixed(1)} average</p>}</div><button className="primary add-button" onClick={() => openEditor()} disabled={configured && !user}>+ Add</button></section>
         {configured && !user && <button className="status-bar" onClick={() => setAuthOpen(true)}>Sign in to view your dates <span>→</span></button>}
         <div className="toolbar"><input type="search" aria-label="Search dates" placeholder="Search" value={query} onChange={e => setQuery(e.target.value)} /><select aria-label="Sort dates" value={sort} onChange={e => setSort(e.target.value)}><option value="newest">Newest</option><option value="highest">Highest rated</option><option value="oldest">Oldest</option></select></div>
         {loading ? <div className="empty-state">Loading…</div> : dates.length === 0 ? <div className="empty-state"><h2>No dates yet</h2>{configured && !user ? <button className="text-button" onClick={() => setAuthOpen(true)}>Sign in</button> : <button className="primary" onClick={() => openEditor()}>Add a date</button>}</div> : visibleDates.length === 0 ? <div className="empty-state">No results</div> : <div className="date-grid">{visibleDates.map(d => <DateCard key={d.id} entry={d} onClick={() => openEditor(d)} />)}</div>}
         {(!configured || user) && <div className="data-actions"><button onClick={() => exportData(dates, notify)}>Export</button><label>Import<input type="file" accept="application/json" onChange={e => importData(e, dates, persistLocal, notify)} /></label><span>{configured ? "Synced" : "On this device"}</span></div>}
       </> : <Insights dates={dates} />}
     </main>
-    <nav className="mobile-nav"><button className={view === "home" ? "active" : ""} onClick={() => setView("home")}><span>▣</span>Dates</button><button className={view === "insights" ? "active" : ""} onClick={() => setView("insights")}><span>⌁</span>Insights</button></nav>
+    <nav className="mobile-nav"><button className={view === "home" ? "active" : ""} onClick={() => setView("home")}><span>▣</span>Date Logger</button><button className={view === "insights" ? "active" : ""} onClick={() => setView("insights")}><span>⌁</span>Insights</button></nav>
     {modalOpen && editing && <EntryModal entry={editing} onClose={() => setModalOpen(false)} onSave={saveEntry} onDelete={deleteEntry} />}
     {authOpen && <AuthModal onClose={() => setAuthOpen(false)} notify={notify} />}
     <div className={`toast ${toast ? "show" : ""}`}>{toast}</div>

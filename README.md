@@ -1,4 +1,4 @@
-# Dates
+# Date Logger
 
 A private date journal built with Next.js, TypeScript, Supabase, and the Vercel platform.
 
