@@ -1,5 +1,5 @@
 {
-  "name": "us-lately",
+  "name": "date-logger",
   "version": "1.0.0",
   "private": true,
   "scripts": {
